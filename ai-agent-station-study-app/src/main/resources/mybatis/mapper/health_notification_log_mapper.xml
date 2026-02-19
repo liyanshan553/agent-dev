@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.bugstack.ai.infrastructure.dao.IHealthNotificationLogDao">
+
+    <resultMap id="HealthNotificationLogMap" type="cn.bugstack.ai.infrastructure.dao.po.HealthNotificationLog">
+        <id column="id" property="id"/>
+        <result column="notification_id" property="notificationId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="student_name" property="studentName"/>
+        <result column="risk_level" property="riskLevel"/>
+        <result column="notification_type" property="notificationType"/>
+        <result column="recipient" property="recipient"/>
+        <result column="subject" property="subject"/>
+        <result column="content" property="content"/>
+        <result column="send_status" property="sendStatus"/>
+        <result column="send_time" property="sendTime"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="cn.bugstack.ai.infrastructure.dao.po.HealthNotificationLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO health_notification_log (
+            notification_id, record_id, student_id, student_name, risk_level,
+            notification_type, recipient, subject, content, send_status,
+            send_time, retry_count, error_message, create_time, update_time
+        ) VALUES (
+            #{notificationId}, #{recordId}, #{studentId}, #{studentName}, #{riskLevel},
+            #{notificationType}, #{recipient}, #{subject}, #{content}, #{sendStatus},
+            #{sendTime}, #{retryCount}, #{errorMessage}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateSendStatus">
+        UPDATE health_notification_log SET
+            send_status = #{sendStatus},
+            error_message = #{errorMessage},
+            retry_count = retry_count + 1,
+            send_time = CASE WHEN #{sendStatus} = 'success' THEN NOW() ELSE send_time END,
+            update_time = NOW()
+        WHERE notification_id = #{notificationId}
+    </update>
+
+    <select id="queryByNotificationId" parameterType="java.lang.String" resultMap="HealthNotificationLogMap">
+        SELECT * FROM health_notification_log WHERE notification_id = #{notificationId}
+    </select>
+
+    <select id="queryByRecordId" parameterType="java.lang.String" resultMap="HealthNotificationLogMap">
+        SELECT * FROM health_notification_log
+        WHERE record_id = #{recordId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="queryByStudentId" parameterType="java.lang.String" resultMap="HealthNotificationLogMap">
+        SELECT * FROM health_notification_log
+        WHERE student_id = #{studentId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="queryBySendStatus" parameterType="java.lang.String" resultMap="HealthNotificationLogMap">
+        SELECT * FROM health_notification_log
+        WHERE send_status = #{sendStatus}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="queryFailedNotifications" resultMap="HealthNotificationLogMap">
+        SELECT * FROM health_notification_log
+        WHERE send_status = 'failed'
+          AND retry_count &lt; 3
+        ORDER BY create_time ASC
+    </select>
+
+    <select id="queryAll" resultMap="HealthNotificationLogMap">
+        SELECT * FROM health_notification_log
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

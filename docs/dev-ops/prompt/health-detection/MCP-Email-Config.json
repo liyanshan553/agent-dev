@@ -1,0 +1,41 @@
+{
+  "mcpId": "email-sender",
+  "mcpName": "邮件发送MCP服务",
+  "transportType": "sse",
+  "transportConfig": {
+    "baseUri": "http://localhost:3002",
+    "sseEndpoint": "/sse"
+  },
+  "requestTimeout": 180,
+  "description": "高风险学生预警邮件自动发送MCP服务，送达率98%，支持重试机制",
+  "tools": [
+    {
+      "name": "send_email",
+      "description": "发送预警邮件给相关负责人",
+      "parameters": {
+        "to": "收件人邮箱地址（支持多个，逗号分隔）",
+        "subject": "邮件主题",
+        "body": "邮件正文（支持HTML格式）",
+        "priority": "邮件优先级(high/normal/low)",
+        "attachments": "附件路径数组（可选）"
+      }
+    },
+    {
+      "name": "send_batch_email",
+      "description": "批量发送预警邮件",
+      "parameters": {
+        "recipients": "收件人列表",
+        "subject": "邮件主题",
+        "template": "邮件模板名称",
+        "templateData": "模板数据"
+      }
+    },
+    {
+      "name": "check_delivery_status",
+      "description": "检查邮件送达状态",
+      "parameters": {
+        "messageId": "邮件消息ID"
+      }
+    }
+  ]
+}

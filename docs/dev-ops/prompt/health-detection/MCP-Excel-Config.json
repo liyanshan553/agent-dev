@@ -1,0 +1,41 @@
+{
+  "mcpId": "excel-writer",
+  "mcpName": "Excel写入MCP服务",
+  "transportType": "sse",
+  "transportConfig": {
+    "baseUri": "http://localhost:3001",
+    "sseEndpoint": "/sse"
+  },
+  "requestTimeout": 180,
+  "description": "心理健康状态数据自动写入Excel的MCP服务，支持创建、追加、格式化Excel文件",
+  "tools": [
+    {
+      "name": "create_excel",
+      "description": "创建新的Excel文件并设置表头",
+      "parameters": {
+        "filePath": "Excel文件路径",
+        "sheetName": "工作表名称",
+        "headers": "表头列名数组"
+      }
+    },
+    {
+      "name": "append_rows",
+      "description": "向Excel文件追加数据行",
+      "parameters": {
+        "filePath": "Excel文件路径",
+        "sheetName": "工作表名称",
+        "rows": "数据行数组"
+      }
+    },
+    {
+      "name": "format_cells",
+      "description": "格式化Excel单元格（高风险标红等）",
+      "parameters": {
+        "filePath": "Excel文件路径",
+        "sheetName": "工作表名称",
+        "range": "单元格范围",
+        "style": "样式配置"
+      }
+    }
+  ]
+}

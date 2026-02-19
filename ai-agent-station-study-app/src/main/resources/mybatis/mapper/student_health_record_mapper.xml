@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.bugstack.ai.infrastructure.dao.IStudentHealthRecordDao">
+
+    <resultMap id="StudentHealthRecordMap" type="cn.bugstack.ai.infrastructure.dao.po.StudentHealthRecord">
+        <id column="id" property="id"/>
+        <result column="record_id" property="recordId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="student_name" property="studentName"/>
+        <result column="counselor_id" property="counselorId"/>
+        <result column="counselor_name" property="counselorName"/>
+        <result column="content" property="content"/>
+        <result column="ai_analysis" property="aiAnalysis"/>
+        <result column="risk_level" property="riskLevel"/>
+        <result column="risk_score" property="riskScore"/>
+        <result column="risk_factors" property="riskFactors"/>
+        <result column="emotion_tags" property="emotionTags"/>
+        <result column="suggestions" property="suggestions"/>
+        <result column="excel_exported" property="excelExported"/>
+        <result column="email_notified" property="emailNotified"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="cn.bugstack.ai.infrastructure.dao.po.StudentHealthRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student_health_record (
+            record_id, student_id, student_name, counselor_id, counselor_name,
+            content, ai_analysis, risk_level, risk_score, risk_factors,
+            emotion_tags, suggestions, excel_exported, email_notified, status,
+            create_time, update_time
+        ) VALUES (
+            #{recordId}, #{studentId}, #{studentName}, #{counselorId}, #{counselorName},
+            #{content}, #{aiAnalysis}, #{riskLevel}, #{riskScore}, #{riskFactors},
+            #{emotionTags}, #{suggestions}, #{excelExported}, #{emailNotified}, #{status},
+            #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="cn.bugstack.ai.infrastructure.dao.po.StudentHealthRecord">
+        UPDATE student_health_record SET
+            ai_analysis = #{aiAnalysis},
+            risk_level = #{riskLevel},
+            risk_score = #{riskScore},
+            risk_factors = #{riskFactors},
+            emotion_tags = #{emotionTags},
+            suggestions = #{suggestions},
+            excel_exported = #{excelExported},
+            email_notified = #{emailNotified},
+            status = #{status},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateByRecordId" parameterType="cn.bugstack.ai.infrastructure.dao.po.StudentHealthRecord">
+        UPDATE student_health_record SET
+            ai_analysis = #{aiAnalysis},
+            risk_level = #{riskLevel},
+            risk_score = #{riskScore},
+            risk_factors = #{riskFactors},
+            emotion_tags = #{emotionTags},
+            suggestions = #{suggestions},
+            excel_exported = #{excelExported},
+            email_notified = #{emailNotified},
+            status = #{status},
+            update_time = #{updateTime}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <select id="queryById" parameterType="java.lang.Long" resultMap="StudentHealthRecordMap">
+        SELECT * FROM student_health_record WHERE id = #{id}
+    </select>
+
+    <select id="queryByRecordId" parameterType="java.lang.String" resultMap="StudentHealthRecordMap">
+        SELECT * FROM student_health_record WHERE record_id = #{recordId}
+    </select>
+
+    <select id="queryByStudentId" parameterType="java.lang.String" resultMap="StudentHealthRecordMap">
+        SELECT * FROM student_health_record
+        WHERE student_id = #{studentId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="queryByRiskLevel" parameterType="java.lang.String" resultMap="StudentHealthRecordMap">
+        SELECT * FROM student_health_record
+        WHERE risk_level = #{riskLevel} AND status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="queryHighRiskUnnotified" resultMap="StudentHealthRecordMap">
+        SELECT * FROM student_health_record
+        WHERE risk_level IN ('high', 'critical')
+          AND email_notified = 0
+          AND status = 1
+        ORDER BY risk_score DESC, create_time DESC
+    </select>
+
+    <select id="queryUnexportedRecords" resultMap="StudentHealthRecordMap">
+        SELECT * FROM student_health_record
+        WHERE excel_exported = 0
+          AND status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="queryAll" resultMap="StudentHealthRecordMap">
+        SELECT * FROM student_health_record
+        WHERE status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM student_health_record WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByRecordId" parameterType="java.lang.String">
+        DELETE FROM student_health_record WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>
