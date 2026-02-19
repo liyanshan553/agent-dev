@@ -1,0 +1,19 @@
+### 模型合并配置 - 将 LoRA 权重合并到基座模型
+### 用法：llamafactory-cli export merge_config.yaml
+
+### 基座模型
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+
+### LoRA 适配器路径（训练输出目录）
+adapter_name_or_path: ./output/mental-health-lora-v1
+
+### 合并后的完整模型输出路径
+export_dir: ./output/mental-health-merged
+
+### 导出格式
+template: qwen
+finetuning_type: lora
+
+### 量化导出（可选，减小模型体积）
+# export_quantization_bit: 4     # 导出为 4-bit 量化模型
+# export_quantization_dataset: data/mental_health_eval.json

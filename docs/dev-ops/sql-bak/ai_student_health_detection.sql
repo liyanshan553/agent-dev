@@ -111,3 +111,37 @@ VALUES
 INSERT INTO `ai_agent` (`agent_id`, `agent_name`, `description`, `channel`, `strategy`, `status`)
 VALUES
   ('health-agent', '心理健康检测智能体', '基于LoRA微调模型的学生心理健康检测与预警系统，支持MCP自动Excel导出和邮件通知', 'agent', 'autoAgentExecuteStrategy', 1);
+
+
+# 初始化 LoRA 微调模型的 API 配置（Ollama 部署，兼容 OpenAI 格式）
+# ------------------------------------------------------------
+# Spring AI 通过 AiClientApi 表配置来连接不同的 LLM 服务
+# Ollama 部署的 LoRA 模型暴露 OpenAI 兼容 API，因此可无缝集成
+
+INSERT INTO `ai_client_api` (`api_id`, `base_url`, `api_key`, `completions_path`, `embeddings_path`, `status`)
+VALUES
+  ('lora-ollama-api', 'http://localhost:11434', 'ollama', '/v1/chat/completions', '/v1/embeddings', 1);
+
+# 注册 LoRA 微调模型
+INSERT INTO `ai_client_model` (`model_id`, `api_id`, `model_name`, `model_type`, `model_usage`, `status`)
+VALUES
+  ('mental-health-lora', 'lora-ollama-api', 'mental-health-lora', 'openai', 'health_detection', 1);
+
+# 创建心理健康检测客户端
+INSERT INTO `ai_client` (`client_id`, `client_name`, `description`, `status`)
+VALUES
+  ('health-detection-client', '心理健康检测客户端', '使用LoRA微调模型的心理健康分析客户端', 1);
+
+# 配置客户端关联关系（客户端 → 模型 → MCP工具）
+INSERT INTO `ai_client_config` (`source_type`, `source_id`, `target_type`, `target_id`, `status`)
+VALUES
+  ('client', 'health-detection-client', 'model', 'mental-health-lora', 1),
+  ('client', 'health-detection-client', 'tool_mcp', 'excel-writer', 1),
+  ('client', 'health-detection-client', 'tool_mcp', 'email-sender', 1),
+  ('model', 'mental-health-lora', 'tool_mcp', 'excel-writer', 1),
+  ('model', 'mental-health-lora', 'tool_mcp', 'email-sender', 1);
+
+# 配置 Agent → Client 关联（flow_config）
+INSERT INTO `ai_agent_flow_config` (`agent_id`, `client_id`, `client_name`, `client_type`, `sequence`, `step_prompt`)
+VALUES
+  ('health-agent', 'health-detection-client', '心理健康检测客户端', 'analyzer', 1, '分析学生心理咨询记录，使用LoRA微调模型识别风险等级，并通过MCP工具自动导出Excel和发送邮件通知');

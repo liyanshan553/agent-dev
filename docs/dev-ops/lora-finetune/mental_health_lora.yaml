@@ -1,0 +1,67 @@
+### LoRA 微调配置文件 - 心理健康检测模型
+### 框架：LLaMA-Factory (https://github.com/hiyouga/LLaMA-Factory)
+###
+### 安装：pip install "llamafactory[torch,metrics]"
+### 训练：llamafactory-cli train mental_health_lora.yaml
+### 验证：llamafactory-cli eval mental_health_lora.yaml
+
+### ========== 模型配置 ==========
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct    # 基座模型（中文能力强）
+# 备选轻量方案：Qwen/Qwen2.5-3B-Instruct (显存 < 8GB 时使用)
+
+### ========== 训练方法 ==========
+stage: sft                  # 有监督微调 (Supervised Fine-Tuning)
+do_train: true
+finetuning_type: lora       # LoRA 微调（参数高效，只训练少量参数）
+
+### ========== LoRA 参数 ==========
+lora_target: all            # 对所有线性层应用 LoRA
+lora_rank: 64               # LoRA 秩，越大拟合能力越强，推荐 32-128
+lora_alpha: 128             # LoRA alpha，通常为 rank 的 2 倍
+lora_dropout: 0.05          # Dropout 防止过拟合
+
+### ========== 数据集配置 ==========
+dataset_dir: ./data                    # 数据集目录
+dataset: mental_health_train           # 训练集名称（对应 dataset_info.json）
+eval_dataset: mental_health_eval       # 验证集名称
+template: qwen                         # 模板格式（匹配 Qwen 模型）
+cutoff_len: 2048                       # 最大序列长度
+overwrite_cache: true
+preprocessing_num_workers: 8
+
+### ========== 训练超参数 ==========
+output_dir: ./output/mental-health-lora-v1   # 输出目录
+logging_steps: 10                            # 每10步记录日志
+save_steps: 100                              # 每100步保存检查点
+eval_steps: 50                               # 每50步验证一次
+plot_loss: true                              # 绘制损失曲线
+
+per_device_train_batch_size: 2     # 训练批次大小（根据显存调整）
+gradient_accumulation_steps: 8     # 梯度累积步数，等效 batch_size = 2*8 = 16
+learning_rate: 2.0e-4              # 学习率（LoRA 推荐 1e-4 ~ 5e-4）
+num_train_epochs: 3.0              # 训练轮数
+lr_scheduler_type: cosine          # 学习率调度：余弦退火
+warmup_ratio: 0.1                  # 预热比例
+
+### ========== 优化配置 ==========
+bf16: true                         # BF16 混合精度（A100/4090 支持）
+# fp16: true                       # FP16 混合精度（V100/3090 使用此项）
+optim: adamw_torch                 # 优化器
+max_grad_norm: 1.0                 # 梯度裁剪
+ddp_timeout: 180000000
+
+### ========== 验证配置 ==========
+val_size: 0.1                      # 如果未指定 eval_dataset，自动划分10%做验证
+per_device_eval_batch_size: 2
+eval_strategy: steps
+
+### ========== 量化配置（可选，降低显存占用） ==========
+# quantization_bit: 4              # 4-bit 量化 (QLoRA)，显存不足时启用
+# quantization_method: bitsandbytes
+
+### ========== 生成配置（用于评估） ==========
+do_predict: false
+predict_with_generate: true
+max_new_tokens: 1024
+temperature: 0.1                   # 低温度确保输出一致性
+top_p: 0.9

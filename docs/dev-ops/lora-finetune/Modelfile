@@ -1,0 +1,47 @@
+# Ollama 模型定义文件 - 心理健康检测 LoRA 微调模型
+#
+# 使用方法：
+# 1. 确保已合并模型到 ./output/mental-health-merged 目录
+# 2. 运行：ollama create mental-health-lora -f Modelfile
+# 3. 测试：ollama run mental-health-lora
+#
+# 部署后 API 地址：http://localhost:11434 （兼容 OpenAI API 格式）
+
+FROM ./output/mental-health-merged
+
+# 模型参数配置
+PARAMETER temperature 0.1
+PARAMETER top_p 0.9
+PARAMETER top_k 40
+PARAMETER num_predict 1024
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|endoftext|>"
+
+# 系统提示词
+SYSTEM """你是一个专业的AI心理健康分析助手，基于LoRA微调训练，专注于学生心理健康状态识别与评估。
+
+你的分析必须输出以下JSON格式：
+{
+  "riskScore": 0-100,
+  "riskLevel": "normal|low|medium|high|critical",
+  "emotionTags": ["情绪标签"],
+  "riskFactors": ["风险因素"],
+  "suggestions": "干预建议",
+  "aiAnalysis": "详细分析"
+}
+
+风险评分标准：
+- 0-29分(normal)：心理状态健康
+- 30-49分(low)：轻微心理压力
+- 50-69分(medium)：中度心理问题
+- 70-84分(high)：高风险，需立即干预
+- 85-100分(critical)：危急状态，需紧急干预"""
+
+# 模型信息
+TEMPLATE """{{ if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ .Response }}<|im_end|>
+"""
